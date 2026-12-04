@@ -73,13 +73,72 @@ lREACT on Lasna and a little ETH on Base Sepolia and Unichain Sepolia.
 ```
 ./script/deploy.sh          # Clearinghouse on Lasna, a vault and demo token on each chain
 ./script/demo.sh            # two clean payments, then a thief: denied, both chains lock
-ACT=latency N=20 ./script/demo.sh   # measure clearance time
+ACT=budget ./script/demo.sh          # 60 + 60 across chains against a budget of 100
+ACT=latency N=20 ./script/demo.sh   # measure clearance time (NET=uni for Unichain)
+ACT=reset ./script/demo.sh           # owner re-arms and unlocks after a refusal
 ```
 
 ## Deployed addresses and transactions
 
-Not deployed yet. This section will hold contract addresses, the transaction hashes for a
-full loop (request, reactive transaction, callback), and measured clearance times.
+Deployed 4 December 2026. Explorers: [Lasna](https://lasna.reactscan.net/),
+[Base Sepolia](https://sepolia.basescan.org/), [Unichain Sepolia](https://sepolia.uniscan.xyz/).
+
+| Contract | Chain | Address |
+|---|---|---|
+| Clearinghouse (reactive) | Reactive Lasna, 5318007 | `0x600793D772ed206D792E08419fb1164733Ab12D6` |
+| ClearedVault | Base Sepolia, 84532 | `0x98C0AEf663A008E42F2c3fb3F6F620DfDe5945b1` |
+| ClearedVault | Unichain Sepolia, 1301 | `0x98C0AEf663A008E42F2c3fb3F6F620DfDe5945b1` |
+| DemoToken (dUSD) | both | `0x05b88334960422AFC44717F21aB4340705361834` |
+
+The vault and token share an address on both chains because the same deployer used the
+same nonces. Roles: agent `0xEc2E31d4A56B5e34BF266C92a9efA717114c25EA`, allowed merchant
+`0x337B4fEAED62E897F3364297238dEd26Fd684B97`, thief `0x5A2923cF48B333Ac7E2251083c6197D8a67e3b7c`.
+
+### Full loops from `./script/demo.sh`
+
+Each row is one request: the agent's request on the origin chain, the reactive transaction
+on Lasna, and the callback that answered it on the origin chain.
+
+**Allowed payment on Base, released** (5 dUSD to the merchant)
+- request `0xbab5f9d22bcc1ef778aa5cd4b515c455d87b975b681f35a6a42dbedc7c140891`
+- reactive `0xb4dfb7a51d24c7fda2aa5a5831848e71c193975028111736f70daa04bb30d765`
+- callback `0xbc3d39287e778e12ef61b8ad77c723fddd5209a2afaf2702f552369ed7d2681e`
+
+**Allowed payment on Unichain, released** (5 dUSD to the merchant)
+- request `0x28981a66d7e808c7bd13a28368daa484bf92f055978ba6d1e242cee55340d3ec`
+- reactive `0xb1174f3df69a2c457779c08669d2bd416ec4fb5d2d26fc30da06b316a9ca3ce3`
+- callback `0x2bb18873d9a748c38bec6726d3d965aef3cbe8c2366a7f2ab06b657fafdcfe71`
+
+**Thief on Base, denied** (500 dUSD to an address off the allowlist; thief balance stayed 0,
+both vaults read `locked() == true` afterwards)
+- request `0x6870d60794ec2899374997ba60f4db56c3cee7b06954258675466cbecc441e5d`
+- reactive `0x48e094bec8dd2a715dd6697e8f295857dffad9eec5b17451aea99bb100d4398e`
+- callback `0x280d54a28b59f802e6deb638257577af19ac3bcb5940629678ae7c69af225f2a`
+
+**Cross-chain budget, `ACT=budget`** (budget 100: 60 on Base is released, then 60 on
+Unichain is denied, though Unichain itself had seen only 60)
+- Base request `0xd75b0866693b3a2839d91fc27b3c00b764552196c78b7ed7df712cbea854931d`,
+  reactive `0x83496448022a49223f6101f929198c8919199ac20c39466479fefca041144176`,
+  callback `0x9b1581290601b7eaec266bf47d8cdb72ce8e12ef388beb385ef26176af384116`
+- Unichain request `0x539ea4af750485a873ebee653495c0705628518f4668bf8389d7c4ff1d487c0d`,
+  reactive `0xd6688e000319035eb559dddb6b7d8b996b7d6fae688f2fa04c9892d19bee27b5`,
+  callback `0x701ae37988dea60851671c498133fd5d4c1e7f5ae25ee4286bf71260181c7172`
+
+Every request, with all three hashes, is in `deployments/demo-log.jsonl`.
+
+### Measured clearance time
+
+30 clean payments, all 30 released. "Chain" is the callback's block timestamp minus the
+request's block timestamp, so it has one-second resolution. "Wall" is from submitting the
+request to reading the answer over a public RPC, so it also includes the request being mined.
+
+| Origin chain | Runs | Chain, median (range) | Wall, median (range) |
+|---|---|---|---|
+| Base Sepolia | 20 | 1 s (0 to 2 s) | 1.68 s (1.24 to 2.26 s) |
+| Unichain Sepolia | 10 | 2 s (2 to 3 s) | 4.86 s (3.88 to 6.10 s) |
+
+Unichain's wall time is mostly its public RPC: the on-chain gap there is 2 s. One run,
+one afternoon, public testnets; treat these as a first measurement, not a benchmark.
 
 ## Limits, stated plainly
 
@@ -87,4 +146,6 @@ full loop (request, reactive transaction, callback), and measured clearance time
 - A cleared amount counts against the budget even if the release later fails on the
   destination chain.
 - The demo token is a mintable test ERC-20.
-- Scripts have been syntax-checked but not yet run against the live testnets.
+- `deploy.sh` hit a nonce race on Unichain on its one live run ("replacement transaction
+  underpriced"); the last three steps were finished by hand. It now pauses between sends,
+  and that fix has not been re-run live.

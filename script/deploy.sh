@@ -29,7 +29,9 @@ deploy_chain() { # name rpc proxy
   echo "Vault and token on $name..." >&2
   local vault token
   vault=$(create "$rpc" "$VAULT_FUND" src/ClearedVault.sol:ClearedVault "$proxy" "$HOUSE" "$AGENT")
+  sleep 3  # let the RPC catch up on the nonce
   token=$(create "$rpc" 0 src/DemoToken.sol:DemoToken "Demo USD" "dUSD")
+  sleep 3
   cast send "$token" "mint(address,uint256)" "$vault" 1000ether --rpc-url "$rpc" --private-key "$DEPLOYER_KEY" >/dev/null
   echo "  vault $vault  token $token" >&2
   echo "$vault $token"

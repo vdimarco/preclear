@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preclear: pre-cleared payments for AI agents</title>
+<meta name="description" content="AI agents now pay for their own inference. Preclear checks every payment before the money moves: the agent can only ask, and a reactive contract decides, across chains, in about a second.">
+<meta property="og:title" content="Preclear: pre-cleared payments for AI agents">
+<meta property="og:description" content="The agent asks. The chain decides. Every payment is checked before the money moves.">
+<meta property="og:image" content="https://vdimarco.github.io/preclear/poster.jpg">
+<style>
+  :root { --bg:#0d1117; --panel:#161b22; --line:#30363d; --ink:#e6edf3; --dim:#8b949e; --green:#3fb950; --red:#ff6b6b; --acc:#6fd0bd; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--acc); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 22px; }
+  header { padding: 26px 0; display:flex; justify-content:space-between; align-items:center; }
+  .brand { font-weight: 800; font-size: 1.35rem; color: var(--acc); text-decoration:none; }
+  .nav a { color: var(--dim); text-decoration:none; margin-left: 22px; font-size:.95rem; }
+  .nav a:hover { color: var(--ink); }
+  .hero { padding: 44px 0 30px; text-align:center; }
+  h1 { font-size: clamp(2.2rem, 6vw, 4rem); line-height:1.08; margin: 0 0 18px; letter-spacing:-.02em; text-wrap: balance; }
+  h1 em { font-style: normal; color: var(--acc); }
+  .lede { font-size: clamp(1.05rem, 2.4vw, 1.3rem); color: var(--dim); max-width: 720px; margin: 0 auto 28px; text-wrap: pretty; }
+  .cta { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  .btn { display:inline-block; padding: 13px 24px; border-radius: 10px; font-weight: 700; text-decoration:none; border:1px solid var(--acc); }
+  .btn.solid { background: var(--acc); color: #06241f; }
+  .btn.ghost { color: var(--acc); }
+  video { width:100%; border-radius: 16px; border:1px solid var(--line); background:#000; margin-top: 40px; display:block; }
+  section { padding: 64px 0 8px; }
+  h2 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); margin: 0 0 10px; letter-spacing:-.01em; }
+  .sub { color: var(--dim); margin: 0 0 30px; max-width: 700px; }
+  .grid { display:grid; gap:18px; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+  .card { background: var(--panel); border:1px solid var(--line); border-radius: 16px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 1.15rem; }
+  .card p { margin: 0; color: var(--dim); }
+  .n { font: 700 .85rem ui-monospace, Menlo, monospace; color: var(--acc); margin-bottom: 10px; display:block; }
+  .tag { display:inline-block; font: 700 .78rem ui-monospace, Menlo, monospace; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
+  .tag.ok { color: var(--green); border:1px solid var(--green); }
+  .tag.no { color: var(--red); border:1px solid var(--red); }
+  .versus { display:grid; gap:18px; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+  .versus .card strong { display:block; font-size: 1.6rem; margin-top: 10px; }
+  .stat { font: 800 2.4rem ui-monospace, Menlo, monospace; color: var(--acc); display:block; line-height:1.1; }
+  ul.plain { margin: 0; padding-left: 20px; color: var(--dim); }
+  ul.plain li { margin: 8px 0; }
+  ul.plain b { color: var(--ink); font-weight: 600; }
+  table { width:100%; border-collapse: collapse; font-size:.92rem; }
+  td, th { text-align:left; padding: 10px 8px; border-bottom:1px solid var(--line); vertical-align: top; }
+  th { color: var(--dim); font-weight: 600; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size:.85rem; overflow-wrap:anywhere; }
+  .scroll { overflow-x:auto; }
+  footer { padding: 56px 0 46px; color: var(--dim); font-size:.9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#">Preclear</a>
+    <nav class="nav"><a href="#how">How it works</a><a href="#proof">Proof</a><a href="https://github.com/vdimarco/preclear">GitHub</a></nav>
+  </header>
+
+  <div class="hero">
+    <h1>Your AI agent can be fooled.<br><em>Its wallet can't.</em></h1>
+    <p class="lede">Agents now pay for their own inference, call by call. Preclear checks every payment before the money moves. The agent can only ask, and a reactive contract decides, across chains, in about a second.</p>
+    <div class="cta">
+      <a class="btn solid" href="#demo">Watch the 2-minute demo</a>
+      <a class="btn ghost" href="https://github.com/vdimarco/preclear">Read the code</a>
+    </div>
+    <video id="demo" controls preload="metadata" poster="poster.jpg" src="demo.mp4"></video>
+  </div>
+
+  <section>
+    <h2>One poisoned web page is enough</h2>
+    <p class="sub">An agent that pays over HTTP 402 holds a wallet. Anything it reads can tell it where to send the money, and a bug can keep it spending in a loop.</p>
+    <div class="versus">
+      <div class="card"><span class="tag no">WITHOUT PRECLEAR</span><p>The agent signs. The money is gone before anyone looks.</p><strong style="color:var(--red)">Total loss</strong></div>
+      <div class="card"><span class="tag ok">WITH PRECLEAR</span><p>The agent asks. The request is denied and every chain locks.</p><strong style="color:var(--green)">Nothing lost</strong></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <p class="sub">The agent never holds the money. Funds sit in a vault on each chain, and only a release from the Clearinghouse can move them.</p>
+    <div class="grid">
+      <div class="card"><span class="n">01</span><h3>The endpoint asks for payment</h3><p>The agent calls a paid inference API and gets back <code>402 Payment Required</code> with the price and who to pay.</p></div>
+      <div class="card"><span class="n">02</span><h3>The agent asks its vault</h3><p>It calls <code>request()</code>. That is all it can do. A reactive contract on Reactive Network sees the request.</p></div>
+      <div class="card"><span class="n">03</span><h3>The contract checks, then pays</h3><p>Is the recipient on the owner's allowlist? Is the total across every chain within budget? Only then does the money move.</p></div>
+    </div>
+  </section>
+
+  <section id="proof">
+    <h2>Run live on public testnets</h2>
+    <p class="sub">5 December 2026, Base Sepolia and Unichain Sepolia, checked by a contract on Reactive Lasna. Every transaction hash is in the repo.</p>
+    <div class="grid">
+      <div class="card"><span class="tag ok">RELEASED</span><h3>A normal paid call</h3><p>402, request, released, and the model answers. 2.1 seconds end to end on Base.</p></div>
+      <div class="card"><span class="tag no">DENIED</span><h3>A poisoned page</h3><p>Hidden text sends the agent to a fake endpoint asking 500 for a thief. Denied. Thief balance 0. Both chains locked.</p></div>
+      <div class="card"><span class="tag no">DENIED</span><h3>A runaway loop</h3><p>60 on Base goes through. 60 more on Unichain is stopped before it leaves, against one budget of 100.</p></div>
+    </div>
+    <div class="grid" style="margin-top:18px">
+      <div class="card"><span class="stat">~1 s</span><p>On-chain time per check on Base Sepolia, median of 20 runs.</p></div>
+      <div class="card"><span class="stat">30 / 30</span><p>Clean payments released in the timing run.</p></div>
+      <div class="card"><span class="stat">16</span><p>Foundry tests passing.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What it guarantees</h2>
+    <div class="card">
+      <ul class="plain">
+        <li><b>Checked before it leaves.</b> A payment to an address off the allowlist never leaves the vault.</li>
+        <li><b>One budget across every chain.</b> 60 on Base plus 60 on Unichain trips a budget of 100.</li>
+        <li><b>One refusal locks everything.</b> The attacker cannot try again on another chain.</li>
+        <li><b>Fail-closed.</b> If Reactive Network never answers, nothing is paid and the funds stay put.</li>
+        <li><b>The owner stays in control.</b> The owner can always withdraw, re-arm and unlock.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Deployed contracts</h2>
+    <div class="card scroll">
+      <table>
+        <tr><th>Contract</th><th>Chain</th><th>Address</th></tr>
+        <tr><td>Clearinghouse</td><td>Reactive Lasna</td><td><code>0x600793D772ed206D792E08419fb1164733Ab12D6</code></td></tr>
+        <tr><td>ClearedVault</td><td>Base Sepolia</td><td><code>0x98C0AEf663A008E42F2c3fb3F6F620DfDe5945b1</code></td></tr>
+        <tr><td>ClearedVault</td><td>Unichain Sepolia</td><td><code>0x98C0AEf663A008E42F2c3fb3F6F620DfDe5945b1</code></td></tr>
+        <tr><td>DemoToken (dUSD)</td><td>both</td><td><code>0x05b88334960422AFC44717F21aB4340705361834</code></td></tr>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <p>Preclear is a testnet build for the Reactive Omni Buildathon, track "Reactive Meets AI". It uses a mintable test token and a custom x402-style payment scheme that has not been tested against an x402 facilitator. Limits are listed in the <a href="https://github.com/vdimarco/preclear#limits-stated-plainly">README</a>.</p>
+    <p>The presenter footage in the video is AI-generated. Character based on Claudia by anabology. The terminal shots replay real testnet runs.</p>
+    <p><a href="https://github.com/vdimarco/preclear">github.com/vdimarco/preclear</a></p>
+  </footer>
+</div>
+</body>
+</html>

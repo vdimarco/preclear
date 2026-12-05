@@ -10,6 +10,8 @@ money leaves when a reactive contract says yes.
 
 Built for the Reactive Omni Buildathon, track "Reactive Meets AI".
 
+Landing page and 2-minute demo video: https://preclear-vdimarcos-projects.vercel.app
+
 ## How it works
 
 ```

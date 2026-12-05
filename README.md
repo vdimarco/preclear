@@ -2,10 +2,10 @@
 
 Pre-clearance for AI agent spending, across chains, in about a second.
 
-An agent holding a key can be prompt-injected, buggy or stolen. Most guards watch what it
-spends and freeze the wallet afterwards, which means the first bad payment is already gone.
-Preclear puts the check in front of the payment instead. The agent cannot move funds at
-all. It can only ask, and the money leaves when a reactive contract says yes.
+An agent holding a key can be prompt-injected, buggy or stolen, and one bad instruction
+can empty its wallet: a total loss. Preclear puts a check in front of every payment. The
+agent cannot move funds at all. It can only ask, and the money leaves when a reactive
+contract says yes.
 
 Built for the Reactive Omni Buildathon, track "Reactive Meets AI".
 
@@ -38,9 +38,9 @@ Built for the Reactive Omni Buildathon, track "Reactive Meets AI".
 
 Clearance is in the payment path, so its latency is paid on every single agent action.
 On ~7s blocks an agent making ten payments waits over a minute for approvals, and
-developers switch the guard off. At ~1s it costs about what a card authorisation does.
-A freeze-after-the-fact guard works at any speed and always loses the first payment;
-pre-clearance loses none, and only becomes usable when the check is this fast.
+developers switch the check off. At ~1s it costs about what a card authorisation does.
+Pre-clearance loses nothing to a hijacked agent, and it only becomes usable when the
+check is this fast.
 
 ## What it guarantees
 

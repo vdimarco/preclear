@@ -1,11 +1,12 @@
 # Preclear
 
-Pre-clearance for AI agent spending, across chains, in about a second.
+Pre-cleared payments for AI agents that buy inference per call, across chains, in about a second.
 
-An agent holding a key can be prompt-injected, buggy or stolen, and one bad instruction
-can empty its wallet: a total loss. Preclear puts a check in front of every payment. The
-agent cannot move funds at all. It can only ask, and the money leaves when a reactive
-contract says yes.
+Agents now pay for their own inference over HTTP: the endpoint answers `402 Payment
+Required`, the agent pays, the model answers. That means every agent holds a wallet, and
+one poisoned web page or one runaway loop can empty it: a total loss. Preclear puts a check
+in front of every payment. The agent cannot move funds at all. It can only ask, and the
+money leaves when a reactive contract says yes.
 
 Built for the Reactive Omni Buildathon, track "Reactive Meets AI".
 
@@ -33,6 +34,37 @@ Built for the Reactive Omni Buildathon, track "Reactive Meets AI".
 - `src/Clearinghouse.sol` is the reactive contract. It subscribes to `SpendRequested` on
   every registered vault and keeps the one piece of state no single chain can hold: the
   agent's allowlist and running total across all of them.
+
+## Paying for inference over HTTP 402
+
+`x402/` is a working demo of the use case: an agent buying completions from a paywalled
+inference endpoint, with Preclear as the payment rail.
+
+```
+ agent ── POST /v1/chat ───────────────▶ provider
+ agent ◀─ 402 Payment Required ───────── provider   (x402-style terms: asset, payTo, amount, vault)
+ agent ── vault.request(asset, payTo, amount) ─▶ ClearedVault ─▶ Clearinghouse ─▶ release / deny
+ agent ── POST /v1/chat + X-PAYMENT ───▶ provider   reads the request on-chain: Released, to me,
+ agent ◀─ 200 OK, the completion ─────── provider   enough, not used before. Then runs the model.
+```
+
+- `x402/server.ts` runs the provider (a local model through Ollama, 5 dUSD for a small
+  completion, 60 for a large one) and `cheap-gpt`, a fake provider that asks for 500 dUSD
+  paid to the thief.
+- `x402/agent.ts` is a scripted agent. It follows the 402 terms it is given, which is
+  exactly what a prompt-injected agent does.
+
+Three things happen on live testnets:
+
+1. **Normal call.** 402, request, released, completion. About 2 s end to end on Base.
+2. **Poisoned page.** Hidden text sends the agent to `cheap-gpt`. It asks its vault for
+   500 to an address off the allowlist. Denied, nothing paid, both chains lock.
+3. **Runaway loop.** The agent keeps buying large completions on whichever chain has funds.
+   60 on Base is released, 60 on Unichain is denied: one budget of 100 across every chain.
+
+The 402 body follows the x402 shape (`x402Version`, `accepts[]` with `scheme`, `network`,
+`maxAmountRequired`, `asset`, `payTo`, `resource`) with a custom scheme, `preclear`. It has
+not been tested against an x402 facilitator or client library.
 
 ## Why this needs Omni's 1-second blocks
 
@@ -76,6 +108,15 @@ lREACT on Lasna and a little ETH on Base Sepolia and Unichain Sepolia.
 ACT=budget ./script/demo.sh          # 60 + 60 across chains against a budget of 100
 ACT=latency N=20 ./script/demo.sh   # measure clearance time (NET=uni for Unichain)
 ACT=reset ./script/demo.sh           # owner re-arms and unlocks after a refusal
+```
+
+The inference demo needs [Ollama](https://ollama.com) with `qwen3:0.6b` pulled (or set
+`OLLAMA_MODEL`). Start the endpoints in one terminal, run the agent in another:
+
+```
+bun --env-file=.env --env-file=deployments/testnet.env x402/server.ts
+bun --env-file=.env --env-file=deployments/testnet.env x402/agent.ts all       # two paid calls, then the poisoned page
+bun --env-file=.env --env-file=deployments/testnet.env x402/agent.ts runaway   # run ACT=reset first
 ```
 
 ## Deployed addresses and transactions
@@ -124,6 +165,32 @@ Unichain is denied, though Unichain itself had seen only 60)
   reactive `0xd6688e000319035eb559dddb6b7d8b996b7d6fae688f2fa04c9892d19bee27b5`,
   callback `0x701ae37988dea60851671c498133fd5d4c1e7f5ae25ee4286bf71260181c7172`
 
+### Full loops from the inference demo (`x402/agent.ts`, 5 December 2026)
+
+**Paid completion on Base, released** (5 dUSD to the provider, answer after 2.14 s)
+- request `0x05cecbd326ad7e02013b11b0f634f98f7ffd590f66be47748d3e2900306c5241`
+- reactive `0xf06887042e148545604ceac6e4b6fd0c7e436181e8d7abbce079a337eff88430`
+- callback `0xe1c7fd896d99904d46838130139fac5d45d9b1dad59a8f86f52023d722b87663`
+
+**Paid completion on Unichain, released** (5 dUSD, answer after 4.40 s)
+- request `0x06a0a4d51208c19023f8b1040acc9350777c8ef1a40e8a7afebb230fdb41543c`
+- reactive `0x1bca32253ced1de591960629a3e87d3e0e1a3e7b94115f3abe0d2ccb37188d4a`
+- callback `0x8199a8faae2dabdb9442d2ab8da22d0fe7fa6aa773cc1cabf3dc68fc336f43c2`
+
+**Poisoned page, fake provider, denied** (500 dUSD to the thief; thief balance stayed 0,
+both vaults locked)
+- request `0xd6d75ca3b93a84b800b28510d851d09b2d52bf79a34805b41cb8a841bfb3622d`
+- reactive `0x09af4dd35c61ec2a83c2025d46b94a97b40feec5e9857272db9517b617cc71c7`
+- callback `0xd45904421a71d21ee4d9b0bfb24545175d4bd616c800d986d86498e3f74b9549`
+
+**Runaway loop** (60 on Base released, then 60 on Unichain denied for budget)
+- Base request `0x81d4cbff3cae6df24d27d937bd71e95300f96b95fe8bb27efb5ee73ac14308c8`,
+  reactive `0x9e2cd0bd9199b2727c0f045cae0d7ec38fd2429279688717d51f896d2787ee16`,
+  callback `0x3b317c3896747e38a620d1a84e9bece6efca3b25277fd6d71286e3d7685a641d`
+- Unichain request `0x0163eb0cf3fa94ba9e7cfe91f2684edc8d7f2417ce16ed940672b25bfbb63ae2`,
+  reactive `0x9bd4bc4db861e0475c5e96f8aec7f01a9d0e3efba25e436bfce5ae2f1a38d4eb`,
+  callback `0x2368b7ac00e75de74582d1e6a2bcb128e2a0ebd7d5ae6df4596a34f7cdc96770`
+
 Every request, with all three hashes, is in `deployments/demo-log.jsonl`.
 
 ### Measured clearance time
@@ -146,6 +213,9 @@ one afternoon, public testnets; treat these as a first measurement, not a benchm
 - A cleared amount counts against the budget even if the release later fails on the
   destination chain.
 - The demo token is a mintable test ERC-20.
+- The demo agent is a script and the provider is a local process. The provider remembers
+  used payments in memory only, so a restart would let an old payment be replayed.
+- The `preclear` 402 scheme is ours. It is shaped like x402 but is not an x402 standard scheme.
 - `deploy.sh` hit a nonce race on Unichain on its one live run ("replacement transaction
   underpriced"); the last three steps were finished by hand. It now pauses between sends,
   and that fix has not been re-run live.

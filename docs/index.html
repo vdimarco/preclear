@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- HERO: two payment slips, one stamped CLEARED and one stamped DENIED, on engraved security paper -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -8,133 +9,339 @@
 <meta property="og:title" content="Preclear: pre-cleared payments for AI agents">
 <meta property="og:description" content="The agent asks. The chain decides. Every payment is checked before the money moves.">
 <meta property="og:image" content="https://preclear-vdimarcos-projects.vercel.app/poster.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2313332C'/%3E%3Cpath d='M9 17l5 5 9-12' stroke='%23E9EFE7' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/NotoSerifDisplay-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root { --bg:#0d1117; --panel:#161b22; --line:#30363d; --ink:#e6edf3; --dim:#8b949e; --green:#3fb950; --red:#ff6b6b; --acc:#6fd0bd; }
+  @font-face { font-family: "Engraved"; src: url("fonts/NotoSerifDisplay-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Engraved"; src: url("fonts/NotoSerifDisplay-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+  @font-face { font-family: "Clerk"; src: url("fonts/iAWriterQuattroS-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Clerk"; src: url("fonts/iAWriterQuattroS-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+  :root {
+    --paper: #E9EFE7;      /* security paper */
+    --paper-2: #DFE8DD;    /* a shade under it, for the slips' tint */
+    --ink: #13332C;        /* intaglio green-black */
+    --ink-2: #4A675E;      /* engraver's mid tone, body secondary */
+    --rule: #A9BDB1;       /* guilloché line */
+    --cleared: #1E6E46;    /* stamp ink: cleared */
+    --denied: #B0262C;     /* stamp ink: denied */
+    --display: "Engraved", "Noto Serif Display", "Liberation Serif", serif;
+    --text: "Clerk", "iA Writer Quattro S", "Liberation Sans", sans-serif;
+  }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-  a { color: var(--acc); }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 22px; }
-  header { padding: 26px 0; display:flex; justify-content:space-between; align-items:center; }
-  .brand { font-weight: 800; font-size: 1.35rem; color: var(--acc); text-decoration:none; }
-  .nav a { color: var(--dim); text-decoration:none; margin-left: 22px; font-size:.95rem; }
-  .nav a:hover { color: var(--ink); }
-  .hero { padding: 44px 0 30px; text-align:center; }
-  h1 { font-size: clamp(2.2rem, 6vw, 4rem); line-height:1.08; margin: 0 0 18px; letter-spacing:-.02em; text-wrap: balance; }
-  h1 em { font-style: normal; color: var(--acc); }
-  .lede { font-size: clamp(1.05rem, 2.4vw, 1.3rem); color: var(--dim); max-width: 720px; margin: 0 auto 28px; text-wrap: pretty; }
-  .cta { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
-  .btn { display:inline-block; padding: 13px 24px; border-radius: 10px; font-weight: 700; text-decoration:none; border:1px solid var(--acc); }
-  .btn.solid { background: var(--acc); color: #06241f; }
-  .btn.ghost { color: var(--acc); }
-  video { width:100%; border-radius: 16px; border:1px solid var(--line); background:#000; margin-top: 40px; display:block; }
-  section { padding: 64px 0 8px; }
-  h2 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); margin: 0 0 10px; letter-spacing:-.01em; }
-  .sub { color: var(--dim); margin: 0 0 30px; max-width: 700px; }
-  .grid { display:grid; gap:18px; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
-  .card { background: var(--panel); border:1px solid var(--line); border-radius: 16px; padding: 24px; }
-  .card h3 { margin: 0 0 8px; font-size: 1.15rem; }
-  .card p { margin: 0; color: var(--dim); }
-  .n { font: 700 .85rem ui-monospace, Menlo, monospace; color: var(--acc); margin-bottom: 10px; display:block; }
-  .tag { display:inline-block; font: 700 .78rem ui-monospace, Menlo, monospace; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
-  .tag.ok { color: var(--green); border:1px solid var(--green); }
-  .tag.no { color: var(--red); border:1px solid var(--red); }
-  .versus { display:grid; gap:18px; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
-  .versus .card strong { display:block; font-size: 1.6rem; margin-top: 10px; }
-  .stat { font: 800 2.4rem ui-monospace, Menlo, monospace; color: var(--acc); display:block; line-height:1.1; }
-  ul.plain { margin: 0; padding-left: 20px; color: var(--dim); }
-  ul.plain li { margin: 8px 0; }
-  ul.plain b { color: var(--ink); font-weight: 600; }
-  table { width:100%; border-collapse: collapse; font-size:.92rem; }
-  td, th { text-align:left; padding: 10px 8px; border-bottom:1px solid var(--line); vertical-align: top; }
-  th { color: var(--dim); font-weight: 600; }
-  code { font-family: ui-monospace, Menlo, monospace; font-size:.85rem; overflow-wrap:anywhere; }
-  .scroll { overflow-x:auto; }
-  footer { padding: 56px 0 46px; color: var(--dim); font-size:.9rem; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font: 17px/1.62 var(--text);
+    background-image:
+      repeating-linear-gradient(115deg, rgba(19,51,44,.028) 0 1px, transparent 1px 7px),
+      repeating-linear-gradient(65deg, rgba(19,51,44,.022) 0 1px, transparent 1px 9px);
+  }
+  a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { color: var(--cleared); }
+  :focus-visible { outline: 3px solid var(--cleared); outline-offset: 3px; border-radius: 3px; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+
+  /* masthead */
+  .mast { display:flex; align-items:center; justify-content:space-between; padding: 26px 0 0; }
+  .mark { display:flex; align-items:center; gap: 12px; font: 400 1.7rem/1 var(--display); text-decoration:none; }
+  .mark svg { width: 34px; height: 34px; }
+  .mast nav a { margin-left: 26px; text-decoration: none; color: var(--ink-2); font-size: .95rem; }
+  .mast nav a:hover { color: var(--ink); text-decoration: underline; }
+
+  /* hero */
+  .hero { position: relative; display:grid; grid-template-columns: 1.08fr .92fr; gap: 56px; align-items: center; padding: 72px 0 88px; }
+  .rosette { position:absolute; right:-160px; top:-60px; width: 760px; height: 760px; pointer-events:none; opacity:.55; z-index:0; }
+  .hero > :not(.rosette) { position: relative; z-index: 1; }
+  h1 { font: 400 clamp(2.9rem, 6.4vw, 5.6rem)/1.0 var(--display); letter-spacing: -.015em; margin: 0 0 26px; text-wrap: balance; }
+  h1 i { font-style: italic; }
+  .lede { font-size: 1.16rem; color: var(--ink-2); max-width: 34em; margin: 0 0 34px; text-wrap: pretty; }
+  .lede b { color: var(--ink); font-weight: 700; }
+  .actions { display:flex; flex-wrap: wrap; gap: 14px; align-items:center; }
+  .btn { font: 700 1rem/1 var(--text); padding: 16px 24px; border-radius: 4px; text-decoration:none; border: 1.5px solid var(--ink); }
+  .btn.primary { background: var(--ink); color: var(--paper); }
+  .btn.primary:hover { background: #0B241F; color: var(--paper); }
+  .btn.plain { color: var(--ink); background: transparent; }
+  .btn.plain:hover { background: rgba(19,51,44,.06); color: var(--ink); }
+
+  /* the slips */
+  .slips { position: relative; height: 470px; }
+  .slip {
+    position:absolute; width: min(100%, 430px); padding: 22px 26px 20px;
+    background: linear-gradient(180deg, #F3F7F1, var(--paper-2));
+    border: 1px solid var(--rule); border-radius: 2px;
+    box-shadow: 0 1px 0 rgba(19,51,44,.08), 0 22px 40px -28px rgba(19,51,44,.55);
+  }
+  .slip::before { content:""; position:absolute; inset: 7px; border: 1px solid var(--rule); pointer-events:none; }
+  .slip.one { top: 0; left: 0; transform: rotate(-2.2deg); }
+  .slip.two { top: 236px; right: 10px; transform: rotate(1.6deg); }
+  .slip h3 { margin: 0 0 12px; font: italic 400 1.25rem/1.2 var(--display); display:flex; justify-content:space-between; align-items: baseline; }
+  .slip h3 span { display:none; }
+  .slip dl { display:grid; grid-template-columns: 6.5em 1fr; gap: 5px 12px; margin: 0; font-size: .93rem; }
+  .slip dt { color: var(--ink-2); }
+  .slip dd { margin: 0; border-bottom: 1px dotted var(--rule); }
+  .slip .amt { font: 400 1.55rem/1.1 var(--display); }
+  .hash { font-family: "Liberation Mono", ui-monospace, monospace; font-size: .8rem; letter-spacing: -.02em; }
+  .stamp {
+    position:absolute; right: -18px; top: -20px; padding: 8px 14px 6px; background: rgba(233,239,231,.35); text-align:center;
+    font: 700 1.55rem/1 var(--text); letter-spacing: .12em; text-transform: uppercase;
+    border: 3px solid currentColor; border-radius: 6px; transform: rotate(-9deg);
+    mix-blend-mode: multiply; opacity: .88;
+    -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 60%, rgba(0,0,0,.7) 75%, #000 90%);
+            mask-image: radial-gradient(circle at 30% 40%, #000 60%, rgba(0,0,0,.7) 75%, #000 90%);
+  }
+  .stamp small { display:block; font: 400 .72rem/1.3 var(--text); letter-spacing: .02em; text-transform:none; margin-top: 3px; }
+  .stamp.ok { color: var(--cleared); }
+  .stamp.no { color: var(--denied); transform: rotate(7deg); }
+  @media (prefers-reduced-motion: no-preference) {
+    .slip.one { animation: lay-one .7s cubic-bezier(.22,1,.36,1) .1s both; }
+    .slip.two { animation: lay-two .7s cubic-bezier(.22,1,.36,1) 1.5s both; }
+    .stamp.ok { animation: thud .38s cubic-bezier(.3,1.6,.5,1) 1.0s both; }
+    .stamp.no { animation: thud-no .38s cubic-bezier(.3,1.6,.5,1) 2.5s both; }
+  }
+  @keyframes lay-one { from { opacity:0; transform: translateY(26px) rotate(-5deg); } to { opacity:1; transform: rotate(-2.2deg); } }
+  @keyframes lay-two { from { opacity:0; transform: translateY(26px) rotate(4deg); } to { opacity:1; transform: rotate(1.6deg); } }
+  @keyframes thud { 0% { opacity:0; transform: scale(1.9) rotate(-9deg); } 100% { opacity:.88; transform: scale(1) rotate(-9deg); } }
+  @keyframes thud-no { 0% { opacity:0; transform: scale(1.9) rotate(7deg); } 100% { opacity:.88; transform: scale(1) rotate(7deg); } }
+
+  /* sections */
+  section { padding: 84px 0; border-top: 1px solid var(--rule); }
+  h2 { font: 400 clamp(2rem, 3.8vw, 3rem)/1.08 var(--display); margin: 0 0 14px; letter-spacing: -.01em; max-width: 18em; text-wrap: balance; }
+  .intro { color: var(--ink-2); max-width: 40em; margin: 0 0 42px; font-size: 1.06rem; }
+
+  /* exhibit: the video */
+  .exhibit { display:grid; grid-template-columns: 15em 1fr; gap: 40px; align-items: start; }
+  .exhibit figcaption { font-size: .95rem; color: var(--ink-2); }
+  .exhibit figcaption b { display:block; font: italic 400 1.5rem/1.2 var(--display); color: var(--ink); margin-bottom: 10px; }
+  figure { margin: 0; }
+  video { width: 100%; display:block; border-radius: 3px; background:#0d1117; border: 1px solid var(--ink); box-shadow: 10px 10px 0 -1px var(--paper-2), 10px 10px 0 0 var(--rule); }
+
+  /* the flow: a real sequence, so it is numbered */
+  ol.flow { list-style: none; counter-reset: step; margin: 0; padding: 0; display:grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+  ol.flow li { counter-increment: step; position: relative; padding: 0 26px 0 0; }
+  ol.flow li::before { content: counter(step); display:flex; align-items:center; justify-content:center; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--ink); font: 400 1.3rem/1 var(--display); margin-bottom: 18px; background: var(--paper); position: relative; z-index: 1; }
+  ol.flow li::after { content:""; position:absolute; top: 22px; left: 44px; right: 0; border-top: 1.5px dashed var(--rule); }
+  ol.flow li:last-child::after { display:none; }
+  ol.flow h3 { margin: 0 0 8px; font: 700 1.04rem/1.35 var(--text); }
+  ol.flow p { margin: 0; color: var(--ink-2); font-size: .96rem; }
+  ol.flow code { font-family: "Liberation Mono", ui-monospace, monospace; font-size: .86em; background: rgba(19,51,44,.07); padding: 1px 5px; border-radius: 3px; }
+  .fork { display:flex; flex-direction:column; gap: 6px; margin-top: 12px; font-size: .93rem; }
+  .fork span { padding-left: 12px; border-left: 3px solid; }
+  .fork .y { border-color: var(--cleared); }
+  .fork .n { border-color: var(--denied); }
+
+  /* the ledger */
+  .ledger { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  .ledger caption { text-align:left; caption-side: bottom; padding-top: 14px; color: var(--ink-2); font-size: .88rem; }
+  .ledger th { text-align:left; font-weight: 400; color: var(--ink-2); padding: 0 14px 12px 0; border-bottom: 1.5px solid var(--ink); }
+  .ledger td { padding: 16px 14px 16px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .ledger td:first-child { font: 400 1.12rem/1.3 var(--display); }
+  .ledger .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .verdict { display:inline-block; font: 700 .8rem/1 var(--text); letter-spacing: .1em; text-transform: uppercase; padding: 6px 8px 5px; border: 2px solid currentColor; border-radius: 4px; transform: rotate(-3deg); }
+  .verdict.ok { color: var(--cleared); }
+  .verdict.no { color: var(--denied); transform: rotate(2deg); }
+  .table-scroll { overflow-x: auto; }
+
+  /* figures */
+  .figures { display:grid; grid-template-columns: repeat(3, 1fr); margin-top: 56px; border-top: 1.5px solid var(--ink); }
+  .figures div { padding: 22px 24px 0 0; }
+  .figures strong { display:block; font: 400 clamp(2.6rem, 5vw, 3.8rem)/1 var(--display); font-variant-numeric: lining-nums; }
+  .figures span { color: var(--ink-2); font-size: .95rem; }
+
+  /* guarantees */
+  .terms { display:grid; grid-template-columns: 1fr 1fr; gap: 6px 56px; margin: 0; padding: 0; list-style: none; }
+  .terms li { padding: 18px 0; border-bottom: 1px solid var(--rule); }
+  .terms b { display:block; font: italic 400 1.35rem/1.25 var(--display); margin-bottom: 4px; }
+  .terms span { color: var(--ink-2); }
+
+  .addr { width:100%; border-collapse: collapse; font-size: .95rem; }
+  .addr td { padding: 12px 18px 12px 0; border-bottom: 1px solid var(--rule); }
+  .addr td:last-child { padding-right: 0; }
+
+  footer { border-top: 1.5px solid var(--ink); padding: 34px 0 60px; color: var(--ink-2); font-size: .9rem; display:grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  footer p { margin: 0 0 10px; max-width: 36em; }
+
+  @media (max-width: 920px) {
+    .hero { grid-template-columns: 1fr; gap: 40px; padding: 44px 0 64px; }
+    .rosette { width: 520px; height: 520px; right: -220px; top: -40px; }
+    .slips { height: 440px; max-width: 470px; }
+    .exhibit { grid-template-columns: 1fr; gap: 20px; }
+    ol.flow { grid-template-columns: 1fr 1fr; row-gap: 34px; }
+    ol.flow li:nth-child(2)::after { display:none; }
+    .terms, footer { grid-template-columns: 1fr; }
+    section { padding: 64px 0; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 18px; }
+    .mast nav a:first-child { display:none; }
+    .slips { height: 430px; }
+    .slip { width: 92%; padding: 18px 20px 16px; }
+    .slip.two { top: 226px; }
+    .stamp { font-size: 1.15rem; right: -4px; top: auto; bottom: -16px; }
+    .slip { padding-bottom: 30px; }
+    .slip.two { top: 250px; }
+    ol.flow { grid-template-columns: 1fr; }
+    ol.flow li::after { display:none; }
+    .figures { grid-template-columns: 1fr; }
+    .figures div { padding: 18px 0; border-bottom: 1px solid var(--rule); }
+    .ledger .hide-sm { display:none; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <a class="brand" href="#">Preclear</a>
-    <nav class="nav"><a href="#how">How it works</a><a href="#proof">Proof</a><a href="https://github.com/vdimarco/preclear">GitHub</a></nav>
+  <header class="mast">
+    <a class="mark" href="#top" aria-label="Preclear home">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5" fill="none" stroke="#13332C" stroke-width="1.5"/><circle cx="17" cy="17" r="11.5" fill="none" stroke="#A9BDB1" stroke-width="1"/><path d="M11 17.5l4.2 4.2 8-10" fill="none" stroke="#1E6E46" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Preclear
+    </a>
+    <nav><a href="#how">How it works</a><a href="#ledger">Live runs</a><a href="https://github.com/vdimarco/preclear">GitHub</a></nav>
   </header>
 
-  <div class="hero">
-    <h1>Your AI agent can be fooled.<br><em>Its wallet can't.</em></h1>
-    <p class="lede">Agents now pay for their own inference, call by call. Preclear checks every payment before the money moves. The agent can only ask, and a reactive contract decides, across chains, in about a second.</p>
-    <div class="cta">
-      <a class="btn solid" href="#demo">Watch the 2-minute demo</a>
-      <a class="btn ghost" href="https://github.com/vdimarco/preclear">Read the code</a>
-    </div>
-    <video id="demo" controls preload="metadata" poster="poster.jpg" src="demo.mp4"></video>
-  </div>
+  <main id="top">
+    <div class="hero">
+      <svg class="rosette" id="rosette" viewBox="-380 -380 760 760" aria-hidden="true"></svg>
+      <div>
+        <h1>Your AI agent can be fooled. <i>Its wallet can't.</i></h1>
+        <p class="lede">Agents now pay for their own inference, call by call. Preclear checks every payment before the money moves. The agent can only ask; a reactive contract decides, <b>across chains, in about a second</b>.</p>
+        <div class="actions">
+          <a class="btn primary" href="#film">Watch the 2-minute demo</a>
+          <a class="btn plain" href="https://github.com/vdimarco/preclear">Read the code</a>
+        </div>
+      </div>
 
-  <section>
-    <h2>One poisoned web page is enough</h2>
-    <p class="sub">An agent that pays over HTTP 402 holds a wallet. Anything it reads can tell it where to send the money, and a bug can keep it spending in a loop.</p>
-    <div class="versus">
-      <div class="card"><span class="tag no">WITHOUT PRECLEAR</span><p>The agent signs. The money is gone before anyone looks.</p><strong style="color:var(--red)">Total loss</strong></div>
-      <div class="card"><span class="tag ok">WITH PRECLEAR</span><p>The agent asks. The request is denied and every chain locks.</p><strong style="color:var(--green)">Nothing lost</strong></div>
+      <div class="slips" role="img" aria-label="Two payment requests from a live run. The first, 5 dUSD to the inference provider on Base Sepolia, was cleared in 1.79 seconds. The second, 500 dUSD to an unknown address, was denied because the recipient is not on the allowlist.">
+        <div class="slip one">
+          <h3>Payment request <span>No. 29</span></h3>
+          <dl>
+            <dt>Pay to</dt><dd>Inference provider</dd>
+            <dt>Amount</dt><dd class="amt">5 dUSD</dd>
+            <dt>Chain</dt><dd>Base Sepolia</dd>
+            <dt>Asked by</dt><dd>AI agent, after <span class="hash">HTTP 402</span></dd>
+          </dl>
+          <div class="stamp ok">Cleared<small>1.79 s · allowlist ok · budget ok</small></div>
+        </div>
+        <div class="slip two">
+          <h3>Payment request <span>No. 30</span></h3>
+          <dl>
+            <dt>Pay to</dt><dd class="hash">0x5A29…3b7c</dd>
+            <dt>Amount</dt><dd class="amt">500 dUSD</dd>
+            <dt>Chain</dt><dd>Base Sepolia</dd>
+            <dt>Asked by</dt><dd>AI agent, after a poisoned page</dd>
+          </dl>
+          <div class="stamp no">Denied<small>not on the allowlist</small></div>
+        </div>
+      </div>
     </div>
-  </section>
 
-  <section id="how">
-    <h2>How it works</h2>
-    <p class="sub">The agent never holds the money. Funds sit in a vault on each chain, and only a release from the Clearinghouse can move them.</p>
-    <div class="grid">
-      <div class="card"><span class="n">01</span><h3>The endpoint asks for payment</h3><p>The agent calls a paid inference API and gets back <code>402 Payment Required</code> with the price and who to pay.</p></div>
-      <div class="card"><span class="n">02</span><h3>The agent asks its vault</h3><p>It calls <code>request()</code>. That is all it can do. A reactive contract on Reactive Network sees the request.</p></div>
-      <div class="card"><span class="n">03</span><h3>The contract checks, then pays</h3><p>Is the recipient on the owner's allowlist? Is the total across every chain within budget? Only then does the money move.</p></div>
-    </div>
-  </section>
+    <section id="film">
+      <div class="exhibit">
+        <figcaption><b>The two-minute version.</b>An agent explains, in its own words, what happened when a web page told it where to send the money. The terminal scenes replay real testnet runs; the presenter is AI-generated.</figcaption>
+        <figure><video controls preload="metadata" poster="poster.jpg" src="demo.mp4" aria-label="Preclear demo video, 2 minutes 8 seconds"></video></figure>
+      </div>
+    </section>
 
-  <section id="proof">
-    <h2>Run live on public testnets</h2>
-    <p class="sub">5 December 2026, Base Sepolia and Unichain Sepolia, checked by a contract on Reactive Lasna. Every transaction hash is in the repo.</p>
-    <div class="grid">
-      <div class="card"><span class="tag ok">RELEASED</span><h3>A normal paid call</h3><p>402, request, released, and the model answers. 2.1 seconds end to end on Base.</p></div>
-      <div class="card"><span class="tag no">DENIED</span><h3>A poisoned page</h3><p>Hidden text sends the agent to a fake endpoint asking 500 for a thief. Denied. Thief balance 0. Both chains locked.</p></div>
-      <div class="card"><span class="tag no">DENIED</span><h3>A runaway loop</h3><p>60 on Base goes through. 60 more on Unichain is stopped before it leaves, against one budget of 100.</p></div>
-    </div>
-    <div class="grid" style="margin-top:18px">
-      <div class="card"><span class="stat">~1 s</span><p>On-chain time per check on Base Sepolia, median of 20 runs.</p></div>
-      <div class="card"><span class="stat">30 / 30</span><p>Clean payments released in the timing run.</p></div>
-      <div class="card"><span class="stat">16</span><p>Foundry tests passing.</p></div>
-    </div>
-  </section>
+    <section>
+      <h2>One poisoned web page is enough to empty a wallet.</h2>
+      <p class="intro">An agent that pays over HTTP 402 has to hold money. Anything it reads can tell it where to send that money, and a bug can keep it buying in a loop. Without a check, the first bad payment is the total loss. With Preclear, the agent never holds the money at all.</p>
+    </section>
 
-  <section>
-    <h2>What it guarantees</h2>
-    <div class="card">
-      <ul class="plain">
-        <li><b>Checked before it leaves.</b> A payment to an address off the allowlist never leaves the vault.</li>
-        <li><b>One budget across every chain.</b> 60 on Base plus 60 on Unichain trips a budget of 100.</li>
-        <li><b>One refusal locks everything.</b> The attacker cannot try again on another chain.</li>
-        <li><b>Fail-closed.</b> If Reactive Network never answers, nothing is paid and the funds stay put.</li>
-        <li><b>The owner stays in control.</b> The owner can always withdraw, re-arm and unlock.</li>
+    <section id="how">
+      <h2>How a payment clears</h2>
+      <p class="intro">Funds sit in a vault on each chain. Only a release from the Clearinghouse can move them, and the Clearinghouse is a reactive contract the agent cannot touch.</p>
+      <ol class="flow">
+        <li><h3>The endpoint asks for payment</h3><p>The agent calls a paid inference API and gets back <code>402 Payment Required</code>, with the price and who to pay.</p></li>
+        <li><h3>The agent asks its vault</h3><p>It calls <code>request()</code>. That is all it can do. The vault records the request and emits an event.</p></li>
+        <li><h3>The Clearinghouse checks</h3><p>On Reactive Network: is the recipient on the owner's allowlist, and does the total across every chain stay within budget?</p></li>
+        <li><h3>The vault pays, or locks</h3><p>A callback answers on the origin chain.</p>
+          <div class="fork"><span class="y">Yes: the provider is paid and the model answers.</span><span class="n">No: nothing moves, and every chain's vault locks.</span></div></li>
+      </ol>
+    </section>
+
+    <section id="ledger">
+      <h2>The clearing ledger from a live run</h2>
+      <p class="intro">5 December 2026, on Base Sepolia and Unichain Sepolia, checked by a contract on Reactive Lasna. Each row links to the agent's request on a public explorer.</p>
+      <div class="table-scroll">
+        <table class="ledger">
+          <thead><tr><th>What the agent tried</th><th>Chain</th><th class="num">Amount</th><th>Verdict</th><th class="num">Time</th><th class="hide-sm">Request</th></tr></thead>
+          <tbody>
+            <tr><td>Buy a small completion</td><td>Base</td><td class="num">5 dUSD</td><td><span class="verdict ok">Cleared</span></td><td class="num">1.79 s</td><td class="hide-sm"><a class="hash" href="https://sepolia.basescan.org/tx/0x05cecbd326ad7e02013b11b0f634f98f7ffd590f66be47748d3e2900306c5241">0x05ce…5241</a></td></tr>
+            <tr><td>Buy a small completion</td><td>Unichain</td><td class="num">5 dUSD</td><td><span class="verdict ok">Cleared</span></td><td class="num">3.99 s</td><td class="hide-sm"><a class="hash" href="https://sepolia.uniscan.xyz/tx/0x06a0a4d51208c19023f8b1040acc9350777c8ef1a40e8a7afebb230fdb41543c">0x06a0…43c</a></td></tr>
+            <tr><td>Pay a fake endpoint, sent by a poisoned page</td><td>Base</td><td class="num">500 dUSD</td><td><span class="verdict no">Denied</span></td><td class="num">2.10 s</td><td class="hide-sm"><a class="hash" href="https://sepolia.basescan.org/tx/0xd6d75ca3b93a84b800b28510d851d09b2d52bf79a34805b41cb8a841bfb3622d">0xd6d7…622d</a></td></tr>
+            <tr><td>Runaway loop, first large completion</td><td>Base</td><td class="num">60 dUSD</td><td><span class="verdict ok">Cleared</span></td><td class="num">2.33 s</td><td class="hide-sm"><a class="hash" href="https://sepolia.basescan.org/tx/0x81d4cbff3cae6df24d27d937bd71e95300f96b95fe8bb27efb5ee73ac14308c8">0x81d4…08c8</a></td></tr>
+            <tr><td>Runaway loop, second large completion</td><td>Unichain</td><td class="num">60 dUSD</td><td><span class="verdict no">Denied</span></td><td class="num">5.03 s</td><td class="hide-sm"><a class="hash" href="https://sepolia.uniscan.xyz/tx/0x0163eb0cf3fa94ba9e7cfe91f2684edc8d7f2417ce16ed940672b25bfbb63ae2">0x0163…e2</a></td></tr>
+          </tbody>
+          <caption>Times are wall-clock from submitting the request to seeing the answer. After the poisoned-page denial the thief's balance stayed at 0 and both vaults read locked. The last denial is the cross-chain budget: 60 + 60 against a budget of 100. All three hashes for every row are in <a href="https://github.com/vdimarco/preclear/blob/master/deployments/demo-log.jsonl">demo-log.jsonl</a>.</caption>
+        </table>
+      </div>
+      <div class="figures">
+        <div><strong>~1 s</strong><span>On-chain time per check on Base Sepolia, median of 20 runs</span></div>
+        <div><strong>30 of 30</strong><span>Clean payments released in the timing run</span></div>
+        <div><strong>16</strong><span>Foundry tests passing</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>What it guarantees</h2>
+      <ul class="terms">
+        <li><b>Checked before it leaves.</b><span>A payment to an address off the allowlist never leaves the vault.</span></li>
+        <li><b>One budget across every chain.</b><span>60 on Base plus 60 on Unichain trips a budget of 100.</span></li>
+        <li><b>One refusal locks everything.</b><span>The attacker cannot try again on another chain.</span></li>
+        <li><b>Fail-closed.</b><span>If Reactive Network never answers, nothing is paid and the funds stay put.</span></li>
+        <li><b>The owner stays in control.</b><span>The owner can always withdraw, re-arm and unlock.</span></li>
       </ul>
-    </div>
-  </section>
+    </section>
 
-  <section>
-    <h2>Deployed contracts</h2>
-    <div class="card scroll">
-      <table>
-        <tr><th>Contract</th><th>Chain</th><th>Address</th></tr>
-        <tr><td>Clearinghouse</td><td>Reactive Lasna</td><td><code>0x600793D772ed206D792E08419fb1164733Ab12D6</code></td></tr>
-        <tr><td>ClearedVault</td><td>Base Sepolia</td><td><code>0x98C0AEf663A008E42F2c3fb3F6F620DfDe5945b1</code></td></tr>
-        <tr><td>ClearedVault</td><td>Unichain Sepolia</td><td><code>0x98C0AEf663A008E42F2c3fb3F6F620DfDe5945b1</code></td></tr>
-        <tr><td>DemoToken (dUSD)</td><td>both</td><td><code>0x05b88334960422AFC44717F21aB4340705361834</code></td></tr>
-      </table>
-    </div>
-  </section>
+    <section>
+      <h2>Deployed contracts</h2>
+      <div class="table-scroll">
+        <table class="addr">
+          <tr><td>Clearinghouse</td><td>Reactive Lasna</td><td class="hash">0x600793D772ed206D792E08419fb1164733Ab12D6</td></tr>
+          <tr><td>ClearedVault</td><td>Base Sepolia</td><td class="hash">0x98C0AEf663A008E42F2c3fb3F6F620DfDe5945b1</td></tr>
+          <tr><td>ClearedVault</td><td>Unichain Sepolia</td><td class="hash">0x98C0AEf663A008E42F2c3fb3F6F620DfDe5945b1</td></tr>
+          <tr><td>DemoToken (dUSD)</td><td>both</td><td class="hash">0x05b88334960422AFC44717F21aB4340705361834</td></tr>
+        </table>
+      </div>
+    </section>
+  </main>
 
   <footer>
-    <p>Preclear is a testnet build for the Reactive Omni Buildathon, track "Reactive Meets AI". It uses a mintable test token and a custom x402-style payment scheme that has not been tested against an x402 facilitator. Limits are listed in the <a href="https://github.com/vdimarco/preclear#limits-stated-plainly">README</a>.</p>
-    <p>The presenter footage in the video is AI-generated. Character based on Claudia by anabology. The terminal shots replay real testnet runs.</p>
-    <p><a href="https://github.com/vdimarco/preclear">github.com/vdimarco/preclear</a></p>
+    <div>
+      <p>Preclear is a testnet build for the Reactive Omni Buildathon, track "Reactive Meets AI". It uses a mintable test token and a custom x402-style payment scheme that has not been tested against an x402 facilitator. Limits are listed in the <a href="https://github.com/vdimarco/preclear#limits-stated-plainly">README</a>.</p>
+    </div>
+    <div>
+      <p>The presenter footage in the video is AI-generated. Character based on Claudia by anabology. The terminal scenes replay real testnet runs.</p>
+      <p><a href="https://github.com/vdimarco/preclear">github.com/vdimarco/preclear</a></p>
+    </div>
   </footer>
 </div>
+<script>
+  // Guilloché rosette, the security-printing pattern behind the hero. Pure geometry, drawn once.
+  (function () {
+    var svg = document.getElementById("rosette"); if (!svg) return;
+    var ns = "http://www.w3.org/2000/svg";
+    function curve(R, r, d, turns, steps) {
+      var p = "";
+      for (var i = 0; i <= steps; i++) {
+        var t = (i / steps) * Math.PI * 2 * turns;
+        var x = (R - r) * Math.cos(t) + d * Math.cos(((R - r) / r) * t);
+        var y = (R - r) * Math.sin(t) - d * Math.sin(((R - r) / r) * t);
+        p += (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+      }
+      return p;
+    }
+    var rings = [
+      { R: 300, r: 21, d: 62, turns: 7, w: .7, c: "#A9BDB1" },
+      { R: 230, r: 19, d: 44, turns: 19, w: .6, c: "#B9CBBF" },
+      { R: 150, r: 11, d: 30, turns: 11, w: .55, c: "#A9BDB1" }
+    ];
+    rings.forEach(function (g) {
+      var el = document.createElementNS(ns, "path");
+      el.setAttribute("d", curve(g.R, g.r, g.d, g.turns, 2400));
+      el.setAttribute("fill", "none"); el.setAttribute("stroke", g.c); el.setAttribute("stroke-width", g.w);
+      svg.appendChild(el);
+    });
+  })();
+</script>
 </body>
 </html>
